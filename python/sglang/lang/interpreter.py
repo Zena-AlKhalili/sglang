@@ -790,6 +790,7 @@ class StreamExecutor:
             "max_new_tokens",
             "min_new_tokens",
             "n",
+            "sampling_seed",
             "stop",
             "stop_token_ids",
             "stop_regex",

@@ -39,27 +39,13 @@ class SglSamplingParams:
     dtype: Optional[str] = None
     regex: Optional[str] = None
 
+
+    sampling_seed: Optional[int] = None
+
     def clone(self):
-        return SglSamplingParams(
-            self.max_new_tokens,
-            self.min_new_tokens,
-            self.n,
-            self.stop,
-            self.stop_token_ids,
-            self.stop_regex,
-            self.temperature,
-            self.top_p,
-            self.top_k,
-            self.min_p,
-            self.frequency_penalty,
-            self.presence_penalty,
-            self.ignore_eos,
-            self.return_logprob,
-            self.logprob_start_len,
-            self.top_logprobs_num,
-            self.return_text_in_logprobs,
-            self.json_schema,
-        )
+
+      return dataclasses.replace(self)
+
 
     def to_openai_kwargs(self):
         # OpenAI does not support top_k, so we drop it here
@@ -119,7 +105,7 @@ class SglSamplingParams:
         }
 
     def to_srt_kwargs(self):
-        return {
+        kwargs = {
             "max_new_tokens": self.max_new_tokens,
             "min_new_tokens": self.min_new_tokens,
             "n": self.n,
@@ -136,6 +122,9 @@ class SglSamplingParams:
             "regex": self.regex,
             "json_schema": self.json_schema,
         }
+        if self.sampling_seed is not None:
+          kwargs['sampling_seed'] = self.sampling_seed
+        return kwargs
 
 
 class SglFunction:
@@ -472,6 +461,8 @@ class SglGen(SglExpr):
         dtype: Optional[type] = None,
         regex: Optional[str] = None,
         json_schema: Optional[str] = None,
+
+        sampling_seed: Optional[int] = None,
     ):
         """Call the model to generate. See the meaning of the arguments in docs/backend/sampling_params.md"""
         super().__init__()
@@ -497,6 +488,8 @@ class SglGen(SglExpr):
             dtype=dtype,
             regex=regex,
             json_schema=json_schema,
+
+            sampling_seed=sampling_seed,
         )
 
     def __repr__(self):
